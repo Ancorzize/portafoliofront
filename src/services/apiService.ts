@@ -1,7 +1,62 @@
 // src/services/apiService.ts
-const BASE_URL = import.meta.env.VITE_API_URL;
+const BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
-import type { Foto } from '../types/Portfolio';
+import type {
+  ChatHistoryMessage,
+  Foto,
+  PortfolioChatResponse,
+} from '../types/Portfolio';
+
+export class PortfolioChatApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'PortfolioChatApiError';
+    this.status = status;
+  }
+}
+
+export const sendPortfolioChatMessage = async (
+  message: string,
+  history: ChatHistoryMessage[]
+): Promise<PortfolioChatResponse> => {
+  const trimmedHistory = history.slice(-4);
+
+  const response = await fetch(`${BASE_URL}/portfolio-chat`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      message,
+      history: trimmedHistory,
+    }),
+  });
+
+  if (response.status === 429) {
+    throw new PortfolioChatApiError(
+      'Has enviado muchas consultas seguidas, intenta en un minuto.',
+      429
+    );
+  }
+
+  if (!response.ok) {
+    let errorMessage =
+      'No pude responder en este momento. Por favor, intenta de nuevo en unos segundos.';
+    try {
+      const errorData = (await response.json()) as { message?: string };
+      if (errorData?.message) {
+        errorMessage = errorData.message;
+      }
+    } catch {
+      // Ignorar si el cuerpo no es JSON
+    }
+    throw new PortfolioChatApiError(errorMessage, response.status);
+  }
+
+  return (await response.json()) as PortfolioChatResponse;
+};
 
 export const fetchData = async <T>(endpoint: string): Promise<T[]> => {
   try {

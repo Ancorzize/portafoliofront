@@ -7,6 +7,7 @@ import { getDatosPersonales } from './services/datosPersonalesService';
 import type { DatosPersonales, ExperienciaLaboral, Estudio, Tecnologia, Foto } from './types/Portfolio';
 import { motion, AnimatePresence } from 'framer-motion';
 import TechIcon from './components/TechIcon';
+import PortfolioChatWidget from './components/PortfolioChatWidget';
 
 function App() {
   const [showPortfolio, setShowPortfolio] = useState(false);
@@ -288,6 +289,7 @@ function App() {
           )}
         </AnimatePresence>
       </main>
+      <PortfolioChatWidget />
     </div>
   );
 }

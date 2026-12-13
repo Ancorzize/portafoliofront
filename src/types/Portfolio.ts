@@ -59,3 +59,14 @@ export type Foto = {
   tipo: string;
   contenidoBase64: string;
 };
+
+export type ChatRole = 'user' | 'model';
+
+export type ChatHistoryMessage = {
+  role: ChatRole;
+  text: string;
+};
+
+export type PortfolioChatResponse = {
+  reply: string;
+};
