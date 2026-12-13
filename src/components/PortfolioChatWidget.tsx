@@ -129,10 +129,20 @@ const PortfolioChatWidget = () => {
       return;
     }
 
-    const historyToSend: ChatHistoryMessage[] = messages
-      .filter((m) => !m.isError)
-      .slice(-MAX_HISTORY_TO_SEND)
-      .map(({ role, text }) => ({ role, text }));
+    // Enviar solo pares completos user -> model (sin preguntas que fallaron)
+    const cleanHistory: ChatHistoryMessage[] = [];
+    for (let i = 0; i < messages.length; i += 1) {
+      const current = messages[i];
+      if (current.isError) continue;
+      if (current.role === 'user') {
+        const next = messages[i + 1];
+        if (next && next.role === 'model' && !next.isError) {
+          cleanHistory.push({ role: 'user', text: current.text });
+          cleanHistory.push({ role: 'model', text: next.text });
+        }
+      }
+    }
+    const historyToSend = cleanHistory.slice(-MAX_HISTORY_TO_SEND);
 
     const userMessage: UiMessage = {
       id: createMessageId('user'),
