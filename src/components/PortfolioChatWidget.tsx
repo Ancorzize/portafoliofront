@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, MessageSquare, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { MessageSquare, RotateCcw, Send, X } from 'lucide-react';
 import {
   PortfolioChatApiError,
   sendPortfolioChatMessage,
@@ -168,7 +168,7 @@ const PortfolioChatWidget = () => {
       const errorText =
         error instanceof PortfolioChatApiError
           ? error.message
-          : 'No se pudo conectar con el asistente. Intenta nuevamente en un momento.';
+          : 'No pude responder en este momento. Intenta nuevamente en unos segundos.';
 
       setMessages((prev) => [
         ...prev,
@@ -221,17 +221,17 @@ const PortfolioChatWidget = () => {
             {/* Header */}
             <div className="relative flex items-center justify-between px-4 py-3.5 border-b border-white/10 bg-white/[0.03]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center shadow-lg shadow-purple-500/25">
-                  <Bot className="w-5 h-5 text-white" />
+                <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center shadow-lg shadow-purple-500/25 font-bold text-xs tracking-tight text-white">
+                  LC
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white leading-tight">
-                    Asistente del Portafolio
+                    Luis Angel Córdoba
                   </h3>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     <span className="text-[10px] font-mono uppercase tracking-widest text-purple-300/80">
-                      IA · En línea
+                      En línea
                     </span>
                   </div>
                 </div>
@@ -265,12 +265,12 @@ const PortfolioChatWidget = () => {
             <div className="relative flex-1 overflow-y-auto px-4 py-4 space-y-3">
               {/* Mensaje de bienvenida */}
               <div className="flex items-start gap-2.5">
-                <div className="w-7 h-7 shrink-0 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center mt-0.5">
-                  <Sparkles className="w-3.5 h-3.5 text-purple-300" />
+                <div className="w-7 h-7 shrink-0 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center mt-0.5 text-[10px] font-bold text-purple-200">
+                  LC
                 </div>
                 <div className="bg-white/5 border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-gray-200 leading-relaxed">
-                  ¡Hola! Soy el asistente de Luis Ángel. Pregúntame sobre su
-                  experiencia, tecnologías, formación o cómo contactarlo.
+                  ¡Hola! Soy Luis Ángel. Pregúntame sobre mi experiencia,
+                  proyectos, tecnologías o cómo podemos trabajar juntos.
                 </div>
               </div>
 
@@ -411,7 +411,7 @@ const PortfolioChatWidget = () => {
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.94 }}
           onClick={() => setIsOpen((prev) => !prev)}
-          aria-label={isOpen ? 'Cerrar asistente' : 'Abrir asistente de IA'}
+          aria-label={isOpen ? 'Cerrar chat' : 'Chatear con Luis Ángel'}
           className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-blue-500 text-white shadow-[0_0_25px_rgba(147,51,234,0.45)] hover:shadow-[0_0_32px_rgba(147,51,234,0.65)] border border-white/15 flex items-center justify-center transition-shadow"
         >
           <AnimatePresence mode="wait" initial={false}>
@@ -432,10 +432,8 @@ const PortfolioChatWidget = () => {
                 animate={{ rotate: 0, opacity: 1 }}
                 exit={{ rotate: -90, opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="relative"
               >
                 <MessageSquare className="w-6 h-6" />
-                <Sparkles className="w-3 h-3 text-purple-100 absolute -top-1.5 -right-1.5" />
               </motion.span>
             )}
           </AnimatePresence>
