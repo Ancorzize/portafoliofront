@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Background from './components/Background';
 import FallingCubes from './components/FallingCubes';
 import Hero from './components/Hero';
-import { fetchData, getFotos, downloadCV } from './services/apiService';
+import { fetchData, getFotos, downloadCV, trackPortfolioVisit } from './services/apiService';
 import { getDatosPersonales } from './services/datosPersonalesService';
 import type { DatosPersonales, ExperienciaLaboral, Estudio, Tecnologia, Foto } from './types/Portfolio';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -19,6 +19,7 @@ function App() {
   const [estudios, setEstudios] = useState<Estudio[]>([]);
   const [techs, setTechs] = useState<Tecnologia[]>([]);
   const [fotos, setFotos] = useState<Foto[]>([]);
+  const hasLoadedRef = useRef(false);
 
   const menuOptions = [
     { id: 'perfil', label: 'Sobre Mí' },
@@ -29,22 +30,31 @@ function App() {
   ];
 
   useEffect(() => {
-    if (showPortfolio) {
-      setLoading(true);
-      Promise.all([
-        getDatosPersonales(),
-        fetchData<ExperienciaLaboral>('ExperienciaLaboral'),
-        fetchData<Estudio>('Estudios'),
-        fetchData<Tecnologia>('Tecnologias'),
-        getFotos()
-      ]).then(([datosData, expData, eduData, techData, fotosData]) => {
-        setDatos(datosData);
-        setExperiencias(expData.sort((a, b) => a.orden - b.orden));
-        setEstudios(eduData.sort((a, b) => a.orden - b.orden));
-        setTechs(techData.sort((a, b) => a.orden - b.orden));
-        setFotos(fotosData);
-      }).finally(() => setLoading(false));
-    }
+    void trackPortfolioVisit('home');
+  }, []);
+
+  useEffect(() => {
+    if (!showPortfolio) return;
+
+    void trackPortfolioVisit('portfolio');
+
+    if (hasLoadedRef.current) return;
+
+    setLoading(true);
+    Promise.all([
+      getDatosPersonales(),
+      fetchData<ExperienciaLaboral>('ExperienciaLaboral'),
+      fetchData<Estudio>('Estudios'),
+      fetchData<Tecnologia>('Tecnologias'),
+      getFotos()
+    ]).then(([datosData, expData, eduData, techData, fotosData]) => {
+      setDatos(datosData);
+      setExperiencias(expData.sort((a, b) => a.orden - b.orden));
+      setEstudios(eduData.sort((a, b) => a.orden - b.orden));
+      setTechs(techData.sort((a, b) => a.orden - b.orden));
+      setFotos(fotosData);
+      hasLoadedRef.current = true;
+    }).finally(() => setLoading(false));
   }, [showPortfolio]);
 
   const handleContactRedirect = () => {

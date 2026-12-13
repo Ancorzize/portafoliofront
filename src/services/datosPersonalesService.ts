@@ -1,16 +1,10 @@
 import type { DatosPersonales } from '../types/DatosPersonales';
+import { fetchData } from './apiService';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL;
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export const getDatosPersonales = async (): Promise<DatosPersonales[]> => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/DatosPersonales`);
-    if (!response.ok) throw new Error('Error al obtener los datos');
-    return await response.json();
-  } catch (error) {
-    console.error("API Error:", error);
-    return [];
-  }
+  return fetchData<DatosPersonales>('DatosPersonales');
 };
 
 export const getDatosPersonalesById = async (id: number): Promise<DatosPersonales | null> => {
